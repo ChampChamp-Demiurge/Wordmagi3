@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordMagi — Scrambled Letter Word Finder</title>
+<style>
+  :root {
+    --green: #16c26b;
+    --green-dark: #0fa057;
+    --ink: #1f2430;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --chip-bg: #f3f4f6;
+    --bg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+    text-align: center;
+  }
+  .logo {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0;
+  }
+  .logo span { color: var(--green); }
+  .tagline {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 8px 0 36px;
+  }
+  .input-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  #letters {
+    width: 100%;
+    max-width: 420px;
+    font-size: 22px;
+    letter-spacing: 3px;
+    text-align: center;
+    text-transform: uppercase;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  #letters:focus { border-color: var(--green); }
+  #generate {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 13px 32px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  #generate:hover { background: var(--green-dark); }
+  #generate:active { transform: scale(0.98); }
+  .hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  #summary {
+    margin: 32px 0 8px;
+    font-size: 14px;
+    color: var(--muted);
+    min-height: 20px;
+  }
+  #results {
+    text-align: left;
+    margin-top: 8px;
+  }
+  .length-group {
+    margin-bottom: 22px;
+  }
+  .length-heading {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    background: var(--chip-bg);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 15px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .empty-state {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 24px;
+  }
+  footer {
+    margin-top: 60px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="logo">Word<span>Magi</span></h1>
+    <p class="tagline">Enter your scrambled letters and discover every word hiding inside</p>
+
+    <div class="input-row">
+      <input id="letters" type="text" maxlength="20" placeholder="e.g. TRAPES" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button id="generate">Find Words</button>
+      <p class="hint">Works with any mix of letters — finds every real word using some or all of them</p>
+    </div>
+
+    <div id="summary"></div>
+    <div id="results"></div>
+  </div>
+
+  <footer>WordMagi.com</footer>
+
+<script>
+  var WORD_DATA = "a above accelerate accelerated accelerates accelerating accept accepted accepting accepts activate activated activates activating actor actors ad add added adding adds adult adults after afternoon afternoons again agree agreed agreeing agrees ah airport airports alert alerter alertest alertly alien aliens all allow allowed allowing allows already also although always am among an analyze analyzed analyzes analyzing anchor anchored anchoring anchors ancient anciently and angel angels anger angers angrier angriest angrily angry ankle ankles announce announced announces announcing another answer answered answering answers ant ants any apple apples approve approved approves approving archeries archery are arena arenas argue argued argues arguing arm arms arrange arranged arranges arranging arrive arrived arrives arriving art artist artists arts ash ashes astronomies astronomy at ate attach attached attaches attaching aunt aunts autumn autumns avenue avenues aw awake ax axe axes babies baby back backs bacon bacons bag bags bake baked baker bakers bakes baking banana bananas banjo banjos bank banker bankers banks bar barber barbers bars baseball baseballs basket basketball basketballs baskets bathroom bathrooms batteries battery be beach beaches bear bears beauties beauty because bed bedroom bedrooms beds bee beef beer beers bees before began begin beginning begins belief beliefs below belt belts bend bending bends bent berries berry between bi bicycle bicycles big bigger biggest bigly bike bikes binder binders biologies biology bird birds birthday birthdays bitter bitterer bitterest bitterly black blacks bland blander blandest blandly blanket blankets blood bloods bloom bloomed blooming blooms blossom blossomed blossoming blossoms blue blues boat boats boil boiled boiling boils bold bolder boldest boldly bolt bolts bone bones boot boots border borders borrow borrowed borrowing borrows both bottle bottles bought bow bowl bowling bowls bows box boxes boxing brain brains brake braked brakes braking branch branches brave bravely braver bravest bread breads break breaking breaks bred breed breeding breeds bridge bridges bright brighten brightened brightening brightens brighter brightest brightly broad broader broadest broadly broke broken brother brothers brown browns brush brushed brushes brushing build building builds built bumpier bumpiest bumpily bumpy burger burgers bus buses bush bushes busier busiest busily busy but butcher butchers butter butters button buttoned buttoning buttons buy buying buys by cabinet cabinets cable cables cafe cafes cake cakes calculate calculated calculates calculating call called calling calls calm calmed calmer calmest calming calmly calms camel camels camera cameras camping can cancel canceled canceling cancels candies candy canoe canoes cap capital capitals caps car carpet carpets carried carries carry carrying cars cart carts cashier cashiers castle castles cat catch catches catching cats caught cave caves ceiling cello cellos centuries century cereal cereals certainly chain chains chair chairs chalk chalks chant chanted chanting chants chaos charge charged charger chargers charges charging chase chased chases chasing cheap cheaper cheapest cheaply check checked checking checks cheek cheeks cheerful cheerfully cheese cheeses chef chefs chemistries chemistry cherries cherry chest chests chicken chickens child children chimney chimneys chin chins chipped chippedly chocolate chocolates choose chooses choosing chop chopped chopping chops chose chubbier chubbiest chubbily chubby church churches cider ciders cinema cinemas cities city clam clams classified classifies classify classifying clean cleaned cleaner cleanest cleaning cleanly cleans clear clearer clearest clearly clerk clerks clever cleverer cleverest cleverly cliff cliffs climb climbed climbing climbs clock clocks close closed closely closer closes closest closet closets closing cloud cloudier cloudiest cloudily clouds cloudy club clubs coat coats code codes coffee coffees cold colder coldest coldly collar collars college colleges color colorful colorfully colors comb combed combine combined combines combing combining combs comet comets common commoner commonest commonly compare compared compares comparing complex complexly computer computers condense condensed condenses condensing confirm confirmed confirming confirms conflict conflicts connect connected connecting connects continue continued continues continuing contrast contrasted contrasting contrasts cook cooked cookedly cookie cookies cooking cooks cool cooler coolest coolly copied copies copy copying cotton cottons couch couches count counted counties counting countries country counts county courage courages cousin cousins cow cows crab crabs cracked crackedly crawl crawled crawling crawls crayon crayons cream creams create created creates creating cried cries crooked crookedly crow crows cruel crueler cruelest cruelly cry crying cup cups curtain curtains cut cuts cutting cycling dance danced dancer dancers dances dancing dark darken darkened darkening darkens darker darkest darkly daughter daughters dawn dawns deactivate deactivated deactivates deactivating debate debated debates debating decade decades decide decided decides deciding declare declared declares declaring deep deeper deepest deeply deer define defined defines defining definitely delete deleted deletes deleting delicate delicately deliver delivered delivering delivers demon demons denied denies denim denims dentist dentists deny denying depart departed departing departs descend descended descending descends describe described describes describing desert deserts design designed designing designs destroy destroyed destroying destroys detach detached detaches detaching dirt dirtier dirtiest dirtily dirts dirty disable disabled disables disabling disagree disagreed disagreeing disagrees disapprove disapproved disapproves disapproving disconnect disconnected disconnecting disconnects discover discovered discovering discovers dissolve dissolved dissolves dissolving distant distantly district districts dive dived dives divide divided divides dividing diving dizzier dizziest dizzily dizzy do dock docked docking docks doctor doctors dog dogs donkey donkeys door doors doubt doubts dove doves download downloaded downloading downloads dragon dragons drama dramas drank draw drawer drawers drawing draws dream dreamed dreaming dreams dress dressed dresses dressing drew drier driest drill drills drily drink drinking drinks drive drived driver drivers drives driving drop dropped dropping drops drought droughts drown drowned drowning drowns drum drums dry duck ducks dull duller dullest dully during dusk dusks dust dusted dustier dustiest dustily dusting dusts dusty dwarf dwarves each eagle eagles ear earn earned earning earns ears earth earthquake earthquakes earths easier easiest easily easy eat eating eats economics edit edits editted editting egg eggs either elbow elbows elder elders electrician electricians elf elves emptier emptiest emptily empty enable enabled enables enabling end ended ending ends engine engineer engineers engines enormous enormously enter enterred enterring enters envelope envelopes eraser erasers evaporate evaporated evaporates evaporating even evening every ex examine examined examines examining exercise exercised exercises exercising exit exits exitted exitting expand expanded expanding expands expensive expensively explain explained explaining explains explore explored explores exploring eye eyes fabric fabrics face faces factories factory fade faded fadedly fades fading fairies fairy faith faiths fall falling falls families family famous famously fancier fanciest fancily fancy far farm farmer farmers farms fasten fastened fastening fastens fat father fathers fatly fatter fattest fear feared fearing fears fed feed feeding feeds feel feeling feels fell felt fence fences fencing ferries ferry festival festivals few field fields find finding finds finger fingers finish finished finishes finishing fire firefighter firefighters fires fish fishes fishing fix fixed fixes fixing flame flames flat flatly flatter flattest flew flies fling flinged flinging flings flip flipped flipping flips float floated floating floats flood floods floor floors flour flours flower flowers fluffier fluffiest fluffily fluffy flute flutes fly flying fog foggier foggiest foggily foggy fogs fold folded folder folders folding folds follow followed following follows foolish foolishly foot football footballs foots for forbid forbided forbiding forbids forest forests forget forgeting forgets forgetting forgot fork forks fortress fortresses found fox foxes fragile fragilely freedom freedoms freeze freezes freezing fresh fresher freshest freshly fridge fridges fried friend friends fries frog frogs from frost frosts frown frowned frowning frowns froze frozen fry frying full fuller fullest fully fuzzier fuzziest fuzzily fuzzy gain gained gaining gains galaxies galaxy garage garages garden gardens gaseous gaseously gate gates gave gear gears gentle gentler gentlest gently geographies geography geologies geology ghost ghosts giant gift gifts gigantic gigantically give gives giving glad gladder gladdest gladly gleam gleamed gleaming gleams glisten glistened glistening glistens gloomier gloomiest gloomily gloomy glove gloves glow glowed glowing glows glue glues go goat goats gold golds golf grab grabbed grabbing grabs grainier grainiest grainily grainy grammar grammars grandfather grandfathers grandmother grandmothers grape grapes grass grasses gray grays greasier greasiest greasily greasy green greens grew grill grilled grilling grills grow growing grows guide guided guides guiding guilt guilts guitar guitars gym gymnastics gyms ha had hammer hammers hand hands happier happiest happily happiness happy harbor harbors hard harder hardest hardly hardware harp harps harsh harsher harshest harshly harvest harvested harvesting harvests has hat hatch hatched hatches hatching hate hates hats hawk hawks he head heads healthily healthy hear heard hearing hears heart hearts heavier heaviest heavily heavy heel heels held hen hens here hero heroes hi hid hide hides hiding high higher highest highly highway highways hiking hill hills hip hips histories history hockey hockeys hold holding holds holiday holidays hollow hollower hollowest hollowly home homes honest honester honestest honesties honestly honesty honey honeys honk honked honking honks hope hoped hopes hoping horn horns horse horses hospital hospitals hot hotel hotels hotly hotter hottest house houses how huge hugely huger hugest hum humble humbler humblest humbly hummed humming hums hunt hunted hunting hunts hurl hurled hurling hurls husband husbands i ice ices id idea ideas if imagine imagined imagines imagining in initiate initiated initiates initiating inspect inspected inspecting inspects install installed installing installs internet into invent invented inventing invents is island islands it jacket jackets jail jails jam jams jar jars join joined joining joins joy joys juice juices jump jumped jumping jumps jungle jungles just justice justices kayak kayaks keyboard keyboards kick kicked kicking kicks kid kids kind kinder kindest kindly kindness kindnesses king kitchen kitchens knee knees knife knight knights knives knock knocked knocking knocks la ladder ladders lake lakes lamp lamps land landed landing lands language languages lankier lankiest lankily lanky laptop laptops laugh laughed laughing laughs launch launched launches launching law laws lawyer lawyers lazier laziest lazily lazy lead leading leads leaf learn learned learning learns least leather leathers leaves led leg legs lemon lemons lend lending lends lent less letter letters libraries library lift lifted lifting lifts light lighter lightest lightly lightning lime limes lion lions lip lips liquid liquidly listen listened listening listens liver livers load loaded loading loads lobster lobsters lock locked locking locks long longer longest longly look looked looking looks loose loosely loosen loosened loosening loosens looser loosest lose loses losing lost loud louder loudest loudly love loves low lower lowest lowly loyalties loyalty lung lungs ma made magic make makes making mall malls mango mangos many marker markers market markets massive massively math maths may maybe me meadow meadows measure measured measures measuring meat meats mechanic mechanics medicine medicines melodies melody melon melons melt melted melting melts memories memory merge merged merges merging merrier merriest merrily merry mice microscopic microscopically midnight midnights milk milks mine mines minute minutely minuter minutest mirror mirrors mix mixed mixes mixing modern modernly monkey monkeys monster monsters month months moon moons mop mopped mopping mops more morning most moth mother mothers moths motor motorcycle motorcycles motors mountain mountains mouse mouth mouths move moved moves moving much mud muddier muddiest muddily muddy muds mug mugs mule mules multiplied multiplies multiply multiplying mummies mummy murmur murmured murmuring murmurs muscle muscles museum museums music musician musicians musics mutter muttered muttering mutters my mysteries mystery nail nails napkin napkins narrow narrower narrowest narrowly nation nations navigate navigated navigates navigating near nearer nearest nearly neck necks negotiate negotiated negotiates negotiating neighbor neighbors neither nephew nephews nerve nerves nervous nervously network networks never new newer newest newly niece nieces night nightmare nightmares nights ninja ninjas no noble nobler noblest nobly nod nodded nodding nods noisier noisiest noisily noisy noodle noodles noon noons normal normally nose noses not note notebook notebooks notes novel novels now number numbers nurse nurses nurture nurtured nurtures nurturing obscure obscurely ocean oceans octopus octopuses odd odder oddest oddly of office officer officers offices often oh old older oldest oldly on once only open opened opening opens opinion opinions or orange oranges order orders organ organize organized organizes organizing organs other otter otters out oven ovens over ow owl owls own oy oyster oysters pa pack package packages packed packing packs paddle paddled paddles paddling paid paint painted painter painters painting paints palace palaces pale palely paler palest pan pans pants pantses papaya papayas paper papers paragraph paragraphs parcel parcels park parked parking parks parrot parrots pasta pastas paste pasted pastes pasting patience patiences pause paused pauses pausing peace peaces peach peaches pear pears peel peeled peeling peels pen pencil pencils penguin penguins pens pepper peppers perhaps permit permited permiting permits philosophies philosophy phone phones physics pi piano pianos pie pies pig pigs pillow pillows pilot pilots pink pinks pipe pipes pirate pirates pizza pizzas plain plainer plainest plainly plane planes planet planets plant planted planting plants plate plates play played playing plays plaza plazas plug plugged plugging plugs plum plumber plumbers plump plumper plumpest plumply plums pocket pockets poem poems poet poetries poetry poets point pointed pointing points police polices polish polished polishes polishing polite politely politer politest politics pool pools poor poorer poorest poorly popular popularly pork porks port ports possibly postcard postcards pot pots pour poured pouring pours power powerred powerring powers practice practiced practices practicing prefer prefered prefering prefers present presents press pressed presses pressing pricklily prickly pride prides prince princes princess princesses print printed printer printers printing prints prison prisons probably promise promised promises promising proud prouder proudest proudly prove proved proves province provinces proving publish published publishes publishing pull pulled pulling pulls pump pumps purple purples push pushed pushes pushing quarries quarry queen queens quiet quieter quietest quietly quite rabbit rabbits racing rain rainbow rainbows rainier rainiest rainily rains rainy raise raised raises raising rake rakes ran ranch ranches rang rare rarely rarer rarest rather raw rawer rawest rawly razor razors re read readed reading reads recall recalled recalling recalls receive received receives receiving red reds refuse refused refuses refusing region regions reject rejected rejecting rejects relax relaxed relaxes relaxing release released releases releasing religion religions remember remembered remembering remembers remove removed removes removing repair repaired repairing repairs resolve resolved resolves resolving rest restaurant restaurants rested resting rests return returned returning returns reverse reversed reverses reversing review reviewed reviewing reviews revise revised revises revising rhythm rhythms ribbon ribbons rice rices rich richer richest richly ride rides riding ring ringing rings ripe ripely riper ripest ripped rippedly rise rises rising river rivers road roads roast roasted roasting roasts robot robots rock rocket rockets rocks rode roof roofs room rooms root roots rope ropes rose rotten rottenly rough rougher roughest roughly round rounder roundest roundly row rowed rowing rows royal royally rude rudely ruder rudest rug rugged ruggedly rugs ruler rulers run running runs sad sadder saddest sadly sadness sadnesses sail sailed sailing sailor sailors sails salad salads salt saltier saltiest saltily salts salty same sand sandal sandals sandier sandiest sandily sands sandwich sandwiches sandy sang sank sauce sauces sausage sausages save saved saves saving saw saws scanner scanners scared scaredly scarf scarves schedule scheduled schedules scheduling school schools science sciences scientist scientists scissors scissorses scooter scooters screen screens screw screws scrub scrubbed scrubbing scrubs sculptor sculptors sea seal seals search searched searches searching seas season seasons see seeds seeing seek seeking seeks sees select selected selecting selects sell selling sells send sending sends sent sentence sentences separate separated separates separating settle settled settles settling several shadow shadows shake shakes shaking shallow shallowly shame shames share shared shares sharing shark sharks sharp sharper sharpest sharply shave shaved shaves shaving sheep sheet sheets shelf shelves shier shiest shily shimmer shimmered shimmering shimmers shine shines shinier shiniest shinily shining shiny ship shipped shipping ships shirt shirts shoe shoes shone shook shop shops short shorter shortest shortly shoulder shoulders shout shouted shouting shouts shovel shovels shrank shrink shrinking shrinks shrub shrubs shut shy sick sicker sickest sickly signal signaled signaling signals silent silently silk silkier silkiest silkily silks silky sillier silliest sillily silly silver silvers simple simpler simplest simply since sing singer singers singing sings sink sinking sinks sister sisters skating skeleton skeletons skies skiing skin skinnier skinniest skinnily skinny skins skirt skirts skull skulls sky sled sleds sleep sleepier sleepiest sleepily sleeping sleeps sleepy sleeve sleeves slender slenderly slept slice sliced slices slicing slim slimly slimmer slimmest slip slipped slipperily slippery slipping slips small smaller smallest smart smarter smartest smartly smell smelled smelling smells smile smiled smiles smiling smoke smokes smooth smoother smoothest smoothly snail snails snake snakes sneak sneaked sneaking sneaks snow snowier snowiest snowily snows snowy so soap soaps soccer soccers sock socket sockets socks sofa sofas soft softer softest softly software sold soldier soldiers solid solidly solve solved solves solving some sometimes son song songs sons soon sorrow sorrows sort sorted sorting sorts sought soup soups sour sourer sourest sourly sparkle sparkled sparkles sparkling speak speaker speakers speaking speaks special specially spend spending spends spent spice spices spicier spiciest spicily spicy spikier spikiest spikily spiky spill spilled spilling spills spin spine spines spinning spins spoke spoon spoons sport sports spread spreaded spreading spreads spring spun square squares squeeze squeezed squeezes squeezing squid squids stadium stadiums stained stainedly stair stairs stale stalely staler stalest stamp stamps stapler staplers star stars start started starting starts state states station stations steer steered steering steers stickier stickiest stickily sticky still stiller stillest stilly stir stirred stirring stirs stomach stomaches stone stones stop stopped stopping stops store stores stories storm stormier stormiest stormily storms stormy story stove stoves straight straightly strange strangely stranger strangers street streets stretch stretched stretches stretching strong stronger strongest strongly studied studies study studying stumble stumbled stumbles stumbling sturdier sturdiest sturdily sturdy subtract subtracted subtracting subtracts subway subways such sugar sugars summer summers sun sunnier sunniest sunnily sunny suns surely surfing swam swan swans sweater sweaters sweep sweeped sweeping sweeps sweet sweeter sweetest sweetly swim swimming swims switch switched switches switching syrup syrups ta table tables tablet tablets tailor tailors take takes taking talk talked talking talks tall taller tallest tally tame tamely tamer tamest tape tapes taste tasted tastes tastier tastiest tastily tasting tasty taught taxi taxis tea teach teacher teachers teaches teaching teas teen teens teeth temple temples tennis terminal terminals terminate terminated terminates terminating test tested testing tests the theater theaters their then there thin thinly thinner thinnest though thought thoughts threw thrice throw throwing throws thumb thumbs thunder thunders tie ties tiger tigers tight tighten tightened tightening tightens tighter tightest tightly timid timidly tinier tiniest tinily tiny tired tiredly to today todays toe toes tomorrow tomorrows tongue tongues tonight too took tooth torn toss tossed tosses tossing touch touched touches touching tough tougher toughest toughly towel towels tower towers town towns trade traded trades trading train trained training trains trap trapped trapping traps travel traveled traveling travels tray trays tree trees trickier trickiest trickily tricky trigger triggered triggering triggers trim trimmed trimming trims trip tripped tripping trips truck trucks trumpet trumpets trust trusts truth truths tune tunes tunnel tunnels turkey turkeys turn turned turning turns turtle turtles twice twin twins twist twisted twisting twists typical typically uh um uncle uncles under understand understanding understands understood undress undressed undresses undressing unfasten unfastened unfastening unfastens unique uniquely universe universes universities university unknown unless unlock unlocked unlocking unlocks unpack unpacked unpacking unpacks unplug unpluged unpluging unplugs untie untied unties until untying unusual unusually unzip unzipped unzipping unzips up update updated updates updating upload uploaded uploading uploads us usual usually valley valleys valve valves vampire vampires vase vases vast vaster vastest vastly vein veins very village villages villain villains violin violins visit visits visitted visitting vivid vividly volcano volcanos volleyball volleyballs wagon wagons waist waists wait waited waiter waiters waiting waits wake wakes waking walk walked walking walks wall walls war warm warmer warmest warmly wars was wash washed washes washing watch watched watches watching water waterred waterring waters wave waved waves waving we weak weaker weakest weakly wear wearing wears website websites week weeks weird weirder weirdest weirdly wet wetly wetter wettest whale whales what wheel wheels when where whether which while whisper whispered whispering whispers whistle whistled whistles whistling white whites who whole wholly why wide widely wider widest wife wild wilder wildest wildly wilt wilted wilting wilts win wind windier windiest windily window windows winds windy wine wines winning wins winter winters wipe wiped wipes wiping wire wires wisdom wise wisely wiser wisest wish wished wishes wishing witch witches wither withered withering withers wives wizard wizards woke wolf wolves won wonder wonders wool wools word words wore work worked working works worm worms worried worries worry worrying wrap wrapped wrapping wraps wrench wrenches wrestling wrist wrists write writer writers writes writing wrote yard yards ye year years yellow yellows yes yesterday yesterdays yet yield yielded yielding yields yogurt yogurts you young younger youngest youngly zebra zebras zip zipped zipper zippers zipping zips zombie zombies";
+  var WORDS = WORD_DATA.split(" ");
+
+  function letterCounts(str) {
+    var counts = {};
+    for (var i = 0; i < str.length; i++) {
+      var c = str[i];
+      counts[c] = (counts[c] || 0) + 1;
+    }
+    return counts;
+  }
+
+  function canForm(word, counts) {
+    var need = {};
+    for (var i = 0; i < word.length; i++) {
+      var c = word[i];
+      need[c] = (need[c] || 0) + 1;
+      if (!counts[c] || need[c] > counts[c]) return false;
+    }
+    return true;
+  }
+
+  function findWords(input) {
+    var clean = input.toLowerCase().replace(/[^a-z]/g, "");
+    if (!clean) return { clean: clean, matches: [] };
+    var counts = letterCounts(clean);
+    var maxLen = clean.length;
+    var matches = [];
+    for (var i = 0; i < WORDS.length; i++) {
+      var w = WORDS[i];
+      if (w.length > maxLen || w.length < 2) continue;
+      if (canForm(w, counts)) matches.push(w);
+    }
+    matches.sort(function (a, b) {
+      if (b.length !== a.length) return b.length - a.length;
+      return a.localeCompare(b);
+    });
+    return { clean: clean, matches: matches };
+  }
+
+  function render(clean, matches) {
+    var summary = document.getElementById("summary");
+    var results = document.getElementById("results");
+    results.innerHTML = "";
+
+    if (!clean) {
+      summary.textContent = "";
+      return;
+    }
+
+    if (matches.length === 0) {
+      summary.textContent = "No words found for \"" + clean.toUpperCase() + "\"";
+      results.innerHTML = '<p class="empty-state">Try a different set of letters, or add a couple more.</p>';
+      return;
+    }
+
+    summary.textContent = matches.length + " word" + (matches.length === 1 ? "" : "s") + " found from \"" + clean.toUpperCase() + "\"";
+
+    var byLength = {};
+    var lengths = [];
+    for (var i = 0; i < matches.length; i++) {
+      var len = matches[i].length;
+      if (!byLength[len]) {
+        byLength[len] = [];
+        lengths.push(len);
+      }
+      byLength[len].push(matches[i]);
+    }
+    lengths.sort(function (a, b) { return b - a; });
+
+    for (var j = 0; j < lengths.length; j++) {
+      var len = lengths[j];
+      var group = document.createElement("div");
+      group.className = "length-group";
+
+      var heading = document.createElement("div");
+      heading.className = "length-heading";
+      heading.textContent = len + "-letter words (" + byLength[len].length + ")";
+      group.appendChild(heading);
+
+      var row = document.createElement("div");
+      row.className = "chip-row";
+      for (var k = 0; k < byLength[len].length; k++) {
+        var chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = byLength[len][k];
+        row.appendChild(chip);
+      }
+      group.appendChild(row);
+      results.appendChild(group);
+    }
+  }
+
+  function run() {
+    var input = document.getElementById("letters").value;
+    var result = findWords(input);
+    render(result.clean, result.matches);
+  }
+
+  document.getElementById("generate").addEventListener("click", run);
+  document.getElementById("letters").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") run();
+  });
+</script>
+</body>
+</html>
